@@ -88,3 +88,23 @@ jobs:
             --extensions=php \
             --ignore='*/plugin-update-checker/*' \
             .
+
+  wordpress-72:
+    name: WordPress 7.2 behavior
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node for WordPress Playground
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+
+      - name: Activate plugin and run WordPress checks
+        run: |
+          npx --yes @wp-playground/cli@3.1.72 run-blueprint \
+            --blueprint=tests/wordpress-72-blueprint.json \
+            --mount="$GITHUB_WORKSPACE:/wordpress/wp-content/plugins/page-specific-favicons" \
+            --wp=7.2 \
+            --php=8.3

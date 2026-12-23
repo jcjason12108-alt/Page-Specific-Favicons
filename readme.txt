@@ -2,9 +2,9 @@
 Contributors: jasoncox
 Tags: favicon, page icon, post icon, site icon, upload favicon
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: Proprietary
 
 Add a unique favicon to any post or page in WordPress. Falls back to your site-wide favicon if none is set.
@@ -50,12 +50,16 @@ Includes a preview of the selected icon and an easy "Remove" button.
 
 == Security / Notes ==
 
-* Version: 1.0.9
+* Version: 1.0.10
 * The save handler validates a nonce, prevents autosave/revision writes, and checks the current user's `edit_post` capability before updating post meta.
-* Saved URLs are sanitized with `esc_url_raw()` and URL schemes are limited to `http`, `https`, and `data`.
+* Saved URLs must be absolute HTTP or HTTPS URLs. Invalid input preserves the existing favicon; an empty field removes it.
 * Admin preview is created via safe DOM methods to avoid raw HTML injection.
 
 == Changelog ==
+
+= 1.0.10 =
+* Confirm activation, saved URLs, permissions, output escaping, invalid input, and removal in WordPress 7.2.
+* Preserve the existing favicon when a submitted URL is invalid or is not a string.
 
 = 1.0.9 =
 * Updated the bundled Plugin Update Checker library from 5.6 to 5.7.

@@ -3,10 +3,10 @@
  * Plugin Name:       Page Specific Favicons
  * Plugin URI:        https://github.com/jcjason12108-alt/Page-Specific-Favicons/
  * Description:       Add a different favicon to each post or page.
- * Version:           1.0.9
+ * Version:           1.0.10
  * Author:            Jason Cox
  * Requires at least: 6.0
- * Tested up to:      7.0
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  * License:           Proprietary
  * Text Domain:       page-specific-favicons
@@ -135,22 +135,32 @@ class Multi_Favicons {
             return;
         }
 
-        if ( isset( $_POST['custom_favicon_url'] ) ) {
-            $url = esc_url_raw( wp_unslash( $_POST['custom_favicon_url'] ) );
-
-            if ( ! empty( $url ) ) {
-                $scheme = parse_url( $url, PHP_URL_SCHEME );
-                if ( $scheme && ! in_array( $scheme, array( 'http', 'https', 'data' ), true ) ) {
-                    return;
-                }
-            }
-
-            if ( empty( $url ) ) {
-                delete_post_meta( $post_id, '_custom_favicon' );
-            } else {
-                update_post_meta( $post_id, '_custom_favicon', $url );
-            }
+        if ( ! isset( $_POST['custom_favicon_url'] ) ) {
+            return;
         }
+
+        $raw_url = wp_unslash( $_POST['custom_favicon_url'] );
+        if ( ! is_string( $raw_url ) ) {
+            return;
+        }
+
+        $raw_url = trim( $raw_url );
+        if ( '' === $raw_url ) {
+            delete_post_meta( $post_id, '_custom_favicon' );
+            return;
+        }
+
+        $scheme = wp_parse_url( $raw_url, PHP_URL_SCHEME );
+        if ( ! is_string( $scheme ) || ! in_array( strtolower( $scheme ), array( 'http', 'https' ), true ) ) {
+            return;
+        }
+
+        $url = esc_url_raw( $raw_url, array( 'http', 'https' ) );
+        if ( '' === $url || ! wp_parse_url( $url, PHP_URL_HOST ) ) {
+            return;
+        }
+
+        update_post_meta( $post_id, '_custom_favicon', $url );
     }
 
     public function output_favicon() {
